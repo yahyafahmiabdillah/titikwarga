@@ -49,6 +49,7 @@ export default function Home() {
               className="dark:invert h-[14px] w-4"
               src="/vercel.svg"
               alt="Vercel logomark"
+              loading="eager"
               width={16}
               height={14}
             />

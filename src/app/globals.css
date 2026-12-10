@@ -1,26 +1,132 @@
 @import "tailwindcss";
 
+/* This is a light-mode civic service surface; opt into dark via `.dark`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* Civic Editorial & Layanan Publik Modern — pinned palette */
+  --paper: #f7f6f2;
+  --chalk: #ffffff;
+  --line: #e2dfd7;
+  --ink: #18191c;
+  --muted: #5c5e66;
+
+  --rust: #d94e28;
+  /* Deeper tint of the same hue for small text on paper (AA contrast). */
+  --rust-ink: #a93b1a;
+  --amber: #b45309;
+  --amber-wash: #fef3c7;
+  --sage: #1b6b4a;
+  --sage-wash: #e6f4ee;
+
+  --ease-civic: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-chalk: var(--chalk);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rust: var(--rust);
+  --color-rust-ink: var(--rust-ink);
+  --color-amber: var(--amber);
+  --color-amber-wash: var(--amber-wash);
+  --color-sage: var(--sage);
+  --color-sage-wash: var(--sage-wash);
+
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Browser surfaces belong to the system, not to defaults. */
+  ::selection {
+    background-color: var(--amber-wash);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rust-ink);
+    outline-offset: 3px;
+  }
+
+  html {
+    scrollbar-color: var(--line) var(--paper);
+    scrollbar-width: thin;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--rust);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Non-slop hover + tactile press for report cards. */
+  .report-card {
+    position: relative;
+    background-color: var(--chalk);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition:
+      transform 200ms var(--ease-civic),
+      border-color 200ms var(--ease-civic),
+      box-shadow 200ms var(--ease-civic);
+  }
+
+  .report-card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -14px rgb(24 25 28 / 0.22);
+  }
+
+  .report-card:active {
+    transform: scale(0.99);
+  }
+
+  .report-card:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .report-card__arrow {
+    display: inline-block;
+    transition: transform 200ms var(--ease-civic);
+  }
+
+  .report-card:hover .report-card__arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-card,
+  .report-card__arrow {
+    transition: none;
+  }
+
+  .report-card:hover,
+  .report-card:active,
+  .report-card:hover .report-card__arrow {
+    transform: none;
+  }
+}
+
+/* Motion primitives keep their final state when scripting is unavailable. */
+@media (scripting: none) {
+  [data-motion-item] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
