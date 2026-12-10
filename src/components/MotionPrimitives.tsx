@@ -53,7 +53,8 @@ export function FirstLoadItem({
   // SSR and first client render always emit the same initial styles;
   // only the transition duration reacts to the motion preference.
   const variants: Variants = {
-    hidden: { opacity: 0, y: 12 },
+    // Starts already visible: no blank SSR/first paint, just a short lift.
+    hidden: { opacity: 0.92, y: 12 },
     visible: {
       opacity: 1,
       y: 0,
@@ -77,7 +78,7 @@ export function ScrollRevealCard({
   const reduceMotion = useReducedMotion() ?? false;
 
   const variants: Variants = {
-    hidden: { opacity: 0, y: 18 },
+    hidden: { opacity: 0.92, y: 18 },
     visible: {
       opacity: 1,
       y: 0,
