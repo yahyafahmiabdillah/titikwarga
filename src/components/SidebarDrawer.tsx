@@ -105,7 +105,7 @@ export function SidebarDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup menu"
-                className="grid size-9 place-items-center rounded-full border border-line bg-chalk text-ink transition-colors hover:border-ink active:scale-95"
+                className="grid size-11 place-items-center rounded-full border border-line bg-chalk text-ink transition-colors hover:border-ink active:scale-95"
               >
                 <X size={17} aria-hidden="true" />
               </button>

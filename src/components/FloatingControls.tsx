@@ -33,7 +33,8 @@ export function FloatingControls({
             className="inline-flex items-center gap-1.5 rounded-full border border-line bg-chalk px-3 py-2.5 text-xs font-semibold text-ink shadow-[0_6px_18px_-12px_rgba(24,25,28,0.45)] transition-all hover:border-ink duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
           >
             <Download size={14} aria-hidden="true" />
-            Export Rekap CSV
+            <span className="hidden sm:inline">Export Rekap CSV</span>
+            <span className="sm:hidden">CSV</span>
           </button>
         )}
 
@@ -41,7 +42,7 @@ export function FloatingControls({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Kembali ke atas"
-          className={`grid size-10 place-items-center rounded-full border border-line bg-chalk text-ink shadow-[0_6px_18px_-12px_rgba(24,25,28,0.45)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink active:scale-95 ${
+          className={`grid size-11 place-items-center rounded-full border border-line bg-chalk text-ink shadow-[0_6px_18px_-12px_rgba(24,25,28,0.45)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-ink active:scale-95 ${
             showScrollTop
               ? "translate-y-0 opacity-100"
               : "pointer-events-none translate-y-2 opacity-0"

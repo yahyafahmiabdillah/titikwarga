@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Search, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdminActionModal } from "@/components/AdminActionModal";
 import { FloatingControls } from "@/components/FloatingControls";
 import { FirstLoadItem, FirstLoadStagger } from "@/components/MotionPrimitives";
@@ -10,6 +10,7 @@ import { NavbarHeader } from "@/components/NavbarHeader";
 import { ReportCard } from "@/components/ReportCard";
 import { ReportFormModal } from "@/components/ReportFormModal";
 import { SidebarDrawer } from "@/components/SidebarDrawer";
+import { Toast, type ToastMessage } from "@/components/Toast";
 import { demoWarga, mockReports } from "@/data/mockReports";
 import { authService } from "@/services/authService";
 import { reportService } from "@/services/reportService";
@@ -62,7 +63,12 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [formState, setFormState] = useState<FormState>(null);
   const [adminTarget, setAdminTarget] = useState<Report | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toastId = useRef(0);
+  const showToast = useCallback((text: string) => {
+    toastId.current += 1;
+    setToast({ id: toastId.current, text });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -79,10 +85,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(null), 3500);
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3000);
     return () => window.clearTimeout(timer);
-  }, [notice]);
+  }, [toast]);
 
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const closeForm = useCallback(() => setFormState(null), []);
@@ -134,7 +140,7 @@ export default function Home() {
   const handleSwitchRole = async (role: UserRole) => {
     const nextUser = await authService.switchRole(role);
     setUser(nextUser);
-    setNotice(
+    showToast(
       role === "ADMIN"
         ? "Mode Admin RT aktif. Anda dapat menindaklanjuti aduan."
         : "Mode Warga aktif. Anda dapat mengirim dan mendukung laporan.",
@@ -144,7 +150,7 @@ export default function Home() {
   const handleLoginCustom = async (name: string, block: string) => {
     const nextUser = await authService.loginCustomWarga(name, block);
     setUser(nextUser);
-    setNotice(`Selamat datang, ${nextUser.name}.`);
+    showToast(`Selamat datang, ${nextUser.name}.`);
     setSidebarOpen(false);
   };
 
@@ -155,13 +161,19 @@ export default function Home() {
     setStatusFilter("ALL");
     setCategoryFilter(null);
     setSearch("");
-    setNotice("Data simulasi kampung berhasil dikembalikan ke awal.");
+    showToast("Data simulasi kampung berhasil dikembalikan ke awal.");
     setSidebarOpen(false);
   };
 
   const handleUpvote = async (reportId: string) => {
-    await reportService.toggleUpvote(reportId, user.id);
+    const updated = await reportService.toggleUpvote(reportId, user.id);
+    if (!updated) return;
     setReports(await reportService.getAllReports());
+    showToast(
+      updated.upvotedBy.includes(user.id)
+        ? `Dukungan untuk ${updated.ticketCode} ditambahkan.`
+        : `Dukungan untuk ${updated.ticketCode} dibatalkan.`,
+    );
   };
 
   const handleDelete = async (reportId: string) => {
@@ -174,16 +186,16 @@ export default function Home() {
 
     await reportService.deleteReport(reportId);
     setReports(await reportService.getAllReports());
-    setNotice(`${target.ticketCode} dihapus dari rekap kampung.`);
+    showToast(`${target.ticketCode} dihapus dari rekap kampung.`);
   };
 
   const handleSubmitReport = async (input: CreateReportInput) => {
     if (formState?.mode === "edit" && formState.report) {
       await reportService.updateReport(formState.report.id, input);
-      setNotice("Laporan berhasil diperbarui.");
+      showToast("Laporan berhasil diperbarui.");
     } else {
       await reportService.createReport(input, user);
-      setNotice("Laporan terkirim ke pengurus RT.");
+      showToast("Laporan terkirim ke pengurus RT.");
     }
     setReports(await reportService.getAllReports());
   };
@@ -192,7 +204,7 @@ export default function Home() {
     if (!adminTarget) return;
     await reportService.updateStatusAndNote(adminTarget.id, status, adminNote);
     setReports(await reportService.getAllReports());
-    setNotice(
+    showToast(
       `${adminTarget.ticketCode} diperbarui menjadi ${STATUS_LABEL[status]}.`,
     );
   };
@@ -236,7 +248,7 @@ export default function Home() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    setNotice(`Rekap ${visibleReports.length} laporan diekspor ke CSV.`);
+    showToast(`Rekap ${visibleReports.length} laporan diekspor ke CSV.`);
   };
 
   const clearFilters = () => {
@@ -252,15 +264,6 @@ export default function Home() {
           user={user}
           onOpenSidebar={() => setSidebarOpen(true)}
         />
-
-        {notice && (
-          <div
-            role="status"
-            className="mx-4 mt-3 rounded-lg border border-sage/25 bg-sage-wash px-3 py-2 text-xs font-medium text-sage"
-          >
-            {notice}
-          </div>
-        )}
 
         <FirstLoadStagger className="space-y-5 px-4 pb-36 pt-5">
           <FirstLoadItem>
@@ -295,7 +298,7 @@ export default function Home() {
                     type="button"
                     onClick={() => setSearch("")}
                     aria-label="Hapus pencarian"
-                    className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-paper hover:text-ink"
+                    className="absolute right-1.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-paper hover:text-ink"
                   >
                     <X size={14} aria-hidden="true" />
                   </button>
@@ -323,7 +326,7 @@ export default function Home() {
                 })}
               </div>
 
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs text-muted">
                   <span className="font-mono tabular-nums text-ink">
                     {visibleReports.length}
@@ -443,6 +446,8 @@ export default function Home() {
         onAddReport={() => setFormState({ mode: "create", report: null })}
         onExportCsv={handleExportCsv}
       />
+
+      <Toast toast={toast} />
     </div>
   );
 }

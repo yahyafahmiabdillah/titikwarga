@@ -43,10 +43,23 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Thumb-friendly minimum on every interactive control. */
+  button,
+  select,
+  input,
+  textarea {
+    min-height: 44px;
   }
 
   /* Browser surfaces belong to the system, not to defaults. */

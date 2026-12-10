@@ -35,7 +35,7 @@ export function NavbarHeader({ user, onOpenSidebar }: NavbarHeaderProps) {
             type="button"
             onClick={onOpenSidebar}
             aria-label="Buka menu kampung"
-            className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-chalk text-ink transition-colors hover:border-ink active:scale-[0.98]"
+            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-chalk text-ink transition-colors hover:border-ink active:scale-[0.98]"
           >
             <Menu size={19} strokeWidth={2} aria-hidden="true" />
           </button>

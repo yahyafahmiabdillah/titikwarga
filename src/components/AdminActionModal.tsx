@@ -84,7 +84,7 @@ function AdminActionPanel({ report, onClose, onSubmit }: PanelProps) {
           type="button"
           onClick={onClose}
           aria-label="Tutup tindak lanjut"
-          className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors hover:border-ink active:scale-95"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-colors hover:border-ink active:scale-95"
         >
           <X size={16} aria-hidden="true" />
         </button>
